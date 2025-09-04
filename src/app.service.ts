@@ -54,11 +54,13 @@ export class AppService {
     return data;
   }
 
-  async getData(path: string) {
+  async getData(path: string | string[], params?: Record<string, any>) {
     const token = await this.getToken();
-    const url = `https://oauth.reddit.com/r/gifs/hot`;
+    const joined = Array.isArray(path) ? path.join('/') : path;
+    const url = `https://oauth.reddit.com/r/${joined.replace(/^\//, '')}`;
     const { data } = await firstValueFrom(
       this.http.get(url, {
+        params,
         headers: {
           Authorization: `Bearer ${token.access_token}`,
         },
